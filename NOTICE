@@ -1,0 +1,144 @@
+# NOTICE
+
+This package (`CriticalLineZeros`) is distributed under the Apache License,
+Version 2.0. See [`LICENSE`](LICENSE) for the full text.
+
+It contains material from several upstream developments, attributed below.
+Each part remains available under the license stated for it.
+
+## 1. Max Petersen (@mvp593)
+
+Copyright (c) 2026 Max Petersen (@mvp593).
+
+Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
+
+Applies to:
+
+- `Submission.lean`
+- the marked certificate corrections and counting-function comparison
+- the Lean `v4.33.0-rc2` / Mathlib
+  `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
+  to the vendored sources in this package
+
+## 2. Anthropic PBC — trusted statement and `Submission/Zeta23/`
+
+Copyright (c) 2026 Anthropic, PBC.
+
+The definition layer in `Submission/CriticalLineZerosStatement.lean` is copied
+byte for byte from Anthropic's `zeta23/Challenge.lean` at
+`16a5ce41304fcdaea4e0be7c132e1c361dc26da5`, followed by Big O Speedrun's
+parameterized `Bound` definition. The `Submission/Zeta23/` files are taken from
+the `zeta23` development at that same commit:
+
+- <https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23>
+
+Licensed under the Apache License, Version 2.0:
+
+- <https://github.com/anthropics/formal-math/blob/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23/LICENSE>
+
+This includes `Submission/Zeta23/FromPNTPlus/`, which is derived from:
+
+- `PrimeNumberTheoremAnd` by Alex Kontorovich and contributors,
+  <https://github.com/AlexKontorovich/PrimeNumberTheoremAnd>, licensed under
+  the Apache License, Version 2.0; and
+- `mathlib4`, <https://github.com/leanprover-community/mathlib4>, licensed
+  under the Apache License, Version 2.0.
+
+## 3. Kristian Muri Knausgård — Bui–Heath-Brown development
+
+Copyright (c) Kristian Muri Knausgård (@kristianmk).
+
+This is the Bui–Heath-Brown proof from the Riemann.fail submission
+[`knausgard-rh-bui-heath-brown`](https://github.com/josusanmartin/riemann/tree/main/submissions/knausgard-rh-bui-heath-brown).
+The submission metadata identifies this file as Apache-2.0. The repository-level
+[`LICENSE`](https://github.com/josusanmartin/riemann/blob/main/LICENSE) is MIT;
+its required permission notice is reproduced below. Both source-level license
+notices are retained here to record the discrepancy.
+
+Source repository:
+
+- <https://github.com/josusanmartin/riemann>
+
+Repository-level MIT License:
+
+- <https://github.com/josusanmartin/riemann/blob/main/LICENSE>
+
+MIT License permission notice, as required for redistribution:
+
+```text
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 4. `Submission/GRH/`
+
+`Submission/GRH/` is the compact edition of Levent Alpöge's Lean 4 proof of
+the Generalized Riemann Hypothesis, taken from `lsernau/grh-lean` at commit
+`72fead102f663d5c7a407964a13dc0cf9d977207`:
+
+- <https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207>
+
+Licensed under the Apache License, Version 2.0:
+
+- <https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/LICENSE>
+
+Ported to Lean `v4.33.0-rc2` and Mathlib
+`51e6992efd06126df61a496bebf8f49482a4e129` by Max Petersen (@mvp593).
+Those port edits are licensed under the Apache License, Version 2.0 (see
+[`LICENSE`](LICENSE)).
+
+## 5. Kristian Muri Knausgård (@kristianmk) — localized and marked detectors
+
+`Submission/PublicKnausgard/` and `Submission/Marked/` adapt Knausgård's
+Apache-2.0 proofs from `knausgard-rh-titan20-simple` and
+[knausgard-rh-marked9m-simple](https://github.com/josusanmartin/riemann/tree/612a5e865d20c07b2252214725dc626e586b93ad/submissions/knausgard-rh-marked9m-simple).
+The distinct-to-simple transfer follows his earlier `knausgard-rh-localised-simple-71338`.
+Max Petersen unpacked the proofs, ported the scripts and changed two constant
+coordinates of the marked certificate and the associated exact checks.
+
+## 6. Lean 4 and Mathlib
+
+This package depends on:
+
+- Lean 4, version `v4.33.0-rc2`, <https://github.com/leanprover/lean4>,
+  licensed under the Apache License, Version 2.0;
+- Mathlib, commit `51e6992efd06126df61a496bebf8f49482a4e129`,
+  <https://github.com/leanprover-community/mathlib4>, licensed under the
+  Apache License, Version 2.0; and
+- their transitive dependencies as pinned in `lake-manifest.json`
+  (Apache-2.0, except `Cli`, which is licensed under the MIT License).
+
+## 7. Rational tightening and verifier packaging
+
+Derived from Max Petersen's (`@mvp593`) Apache-2.0 commit
+`f9df6a4ad0384a6e0d3e7e0204888fb0bd2cd2ea` of `mvp593/math` (which is distinct
+from the live Lean Verified `mvp593/math@0fe909c8` NovaraX Titan20 degree-40
+submission in `bigospeedrun/verifier#360`).
+
+Modifications (assisted by Antigravity / Google DeepMind, Apache-2.0):
+
+- Tightened the extracted rational lower bound from
+  `715120912444453 / 1000000000000000` (distinct
+  `1715120912444453 / 2000000000000000`) to
+  `715120912444454491 / 1000000000000000000` (distinct
+  `1715120912444454491 / 2000000000000000000`) across `Submission.lean`,
+  `Submission/Marked/Final.lean`, `Submission/Marked/Checker.lean`,
+  `Submission/Marked/Block.lean`, and `Submission/Marked/BP.lean`, with no
+  changes to any certificate data or `Run*.lean` proof files.
+- Added `checks/verify_certificate.py`, `.github/workflows/lean-check.yml`,
+  `ISSUE_BODY.md`, and `improved_fraction.txt`, and updated `README.md`.

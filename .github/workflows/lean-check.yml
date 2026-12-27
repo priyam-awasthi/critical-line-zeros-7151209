@@ -1,0 +1,28 @@
+name: Lean check (critical-line-zeros)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run Python exact & static certificate checks
+        run: python3 checks/verify_certificate.py
+      - name: Build Submission library
+        run: |
+          lake exe cache get
+          lake build Submission
+      - name: Check Race.bound and axioms
+        run: lake env lean Submission.lean
