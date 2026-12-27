@@ -16,13 +16,46 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure swap space to prevent OOM
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/.ghcup || true
-          sudo fallocate -l 20G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          set -euo pipefail
+          echo "=== Before ==="
+          swapon --show || true
           free -h
-          df -h
+          df -h /
+          for p in /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/.ghcup; do
+            if [ -e "$p" ]; then
+              sudo rm -rf "$p" || true
+            fi
+          done
+          AVAIL_GB=$(df --output=avail -BG / | tail -n1 | tr -dc '0-9')
+          echo "Available disk on /: ${AVAIL_GB}G"
+          SWAP_PATH="/swapfile_lean"
+          if [ -e "$SWAP_PATH" ]; then
+            SWAP_PATH="/swapfile_lean_$$"
+          fi
+          SWAP_GB=0
+          if [ "$AVAIL_GB" -ge 30 ]; then
+            SWAP_GB=16
+          elif [ "$AVAIL_GB" -ge 22 ]; then
+            SWAP_GB=12
+          elif [ "$AVAIL_GB" -ge 16 ]; then
+            SWAP_GB=8
+          fi
+          if [ "$SWAP_GB" -gt 0 ]; then
+            echo "Creating ${SWAP_GB}G swapfile at $SWAP_PATH"
+            if ! sudo fallocate -l "${SWAP_GB}G" "$SWAP_PATH"; then
+              sudo rm -f "$SWAP_PATH"
+              sudo dd if=/dev/zero of="$SWAP_PATH" bs=1M count="$((SWAP_GB * 1024))" status=none
+            fi
+            sudo chmod 600 "$SWAP_PATH"
+            sudo mkswap "$SWAP_PATH"
+            sudo swapon "$SWAP_PATH"
+          else
+            echo "Skipping extra swapfile (low free disk: ${AVAIL_GB}G)"
+          fi
+          echo "=== After ==="
+          swapon --show || true
+          free -h
+          df -h /
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
