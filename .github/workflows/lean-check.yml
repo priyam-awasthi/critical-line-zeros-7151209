@@ -14,15 +14,47 @@ jobs:
     timeout-minutes: 335
     steps:
       - uses: actions/checkout@v4
+      - name: Configure swap space to prevent OOM
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/.ghcup || true
+          sudo fallocate -l 20G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+          df -h
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Run Python exact & static certificate checks
         run: python3 checks/verify_certificate.py
-      - name: Build Submission library
+      - name: Build Submission library (sequential roots, LEAN_NUM_THREADS=2)
+        env:
+          LEAN_NUM_THREADS: "2"
         run: |
           lake exe cache get
+          lake build Submission.CriticalLineZerosStatement
+          lake build Submission.GRH.Main
+          lake build Submission.Marked.Final
+          lake build Submission.PublicKnausgard.Part16b
           lake build Submission
       - name: Check Race.bound and axioms
-        run: lake env lean Submission.lean
+        env:
+          LEAN_NUM_THREADS: "2"
+        run: |
+          set -euo pipefail
+          lake env lean --stdin <<'EOF'
+          import Submission
+          import Lean.Util.CollectAxioms
+          #print axioms Race.bound
+          open Lean in
+          run_cmd do
+            let env ← getEnv
+            let some (.thmInfo _) := env.find? `Race.bound
+              | throwError "Race.bound is not a theorem"
+            let allowed : List Name := [`propext, `Quot.sound, `Classical.choice]
+            for name in ← collectAxioms `Race.bound do
+              unless allowed.contains name do
+                throwError "Forbidden axiom: {name}"
+          EOF
