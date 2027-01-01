@@ -71,12 +71,12 @@ def strip_lean_comments(text: str) -> str:
 
 def eval_nat_expr(expr: str) -> int:
     expr = expr.strip()
-    for pat in (r"\(nat_lit (\d+)\)", r"nat_lit (\d+)", r"\((\d+)\)"):
+    for pat in (r"\(nat_lit (0x[0-9a-fA-F]+|\d+)\)", r"nat_lit (0x[0-9a-fA-F]+|\d+)", r"\((0x[0-9a-fA-F]+|\d+)\)"):
         m = re.fullmatch(pat, expr)
         if m:
-            return int(m.group(1))
-    if expr.isdigit():
-        return int(expr)
+            return int(m.group(1), 0)
+    if re.fullmatch(r"0x[0-9a-fA-F]+|\d+", expr):
+        return int(expr, 0)
     if expr.startswith("(") and expr.endswith(")"):
         depth = 0
         wrapped = True
@@ -121,12 +121,12 @@ def parse_nat(text: str, name: str) -> int:
 
 
 def parse_int_lit(tok: str) -> int:
-    m = re.fullmatch(r"\(Int\.ofNat \(nat_lit (\d+)\)\)", tok)
+    m = re.fullmatch(r"\(Int\.ofNat \(nat_lit (0x[0-9a-fA-F]+|\d+)\)\)", tok)
     if m:
-        return int(m.group(1))
-    m = re.fullmatch(r"\(Int\.negSucc \(nat_lit (\d+)\)\)", tok)
+        return int(m.group(1), 0)
+    m = re.fullmatch(r"\(Int\.negSucc \(nat_lit (0x[0-9a-fA-F]+|\d+)\)\)", tok)
     if m:
-        return -int(m.group(1)) - 1
+        return -int(m.group(1), 0) - 1
     raise ValueError(f"Bad Int literal: {tok}")
 
 
@@ -135,7 +135,7 @@ def parse_int_mat(text: str, name: str) -> list[list[int]]:
     if not m:
         raise ValueError(f"Missing Int matrix: {name}")
     return [
-        [parse_int_lit(t) for t in re.findall(r"\(Int\.(?:ofNat|negSucc) \(nat_lit \d+\)\)", rm.group(1))]
+        [parse_int_lit(t) for t in re.findall(r"\(Int\.(?:ofNat|negSucc) \(nat_lit (?:0x[0-9a-fA-F]+|\d+)\)\)", rm.group(1))]
         for rm in re.finditer(r"\[([^\[\]]*)\]", m.group(1))
     ]
 
@@ -274,7 +274,7 @@ def main() -> int:
     LN = parse_int_mat(d7, "LN")
     DN = parse_int_mat(d7, "DN")
     DDN = parse_int_mat(d7, "DDN")
-    bp = parse_int_lit(re.search(r"def bpLit\s*:\s*Int\s*:=\s*(\(Int\.(?:ofNat|negSucc) \(nat_lit \d+\)\))", r14).group(1))
+    bp = parse_int_lit(re.search(r"def bpLit\s*:\s*Int\s*:=\s*(\(Int\.(?:ofNat|negSucc) \(nat_lit (?:0x[0-9a-fA-F]+|\d+)\)\))", r14).group(1))
     ei = parse_nat(r14, "eiLit")
 
     T = S << KB

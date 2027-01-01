@@ -3,7 +3,7 @@ name: Lean check (critical-line-zeros)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, slim-under-150mb]
 
 permissions:
   contents: read
