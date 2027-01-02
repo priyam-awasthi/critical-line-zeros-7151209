@@ -1,20 +1,22 @@
 # Simple zeros on the critical line
 
-`Race.bound` in `Submission.lean` proves the cumulative lower bound
+`Race.bound` in `Submission.lean` states the following asymptotic lower bound for simple zeros of the Riemann zeta function on the critical line
 `715120912444454491 / 1000000000000000000` (71.5120912444454491%, reduced fraction with `gcd = 1`).
 For every positive ε and all sufficiently large T, the number of simple zeros on the critical line
 with imaginary part in (0, T] is at least this fraction minus ε times the total count of nontrivial
 zeros with multiplicity in that interval.
 
+The change is in how the bound is extracted. The certificate data are unchanged from `mvp593/math@f9df6a4a`.
+
 ## Comparison
 
 | Source | Bound (simple zeros $\kappa^*$) | Decimal | Status |
 |---|---|---|---|
-| Live Lean Verified (`bigospeedrun/verifier#360`, `mvp593/math@0fe909c8`) | `178753653264253/250000000000000` | `0.715014613057012` | Lean Verified |
+| Lean-verified reference (`bigospeedrun/verifier#360`, `mvp593/math@0fe909c8`) | `178753653264253/250000000000000` | `0.715014613057012` | Lean Verified |
 | Unsubmitted upstream (`mvp593/math@f9df6a4a`) | `715120912444453/1000000000000000` | `0.715120912444453` | Unsubmitted |
-| **This package (tightened extraction)** | **`715120912444454491/1000000000000000000`** | **`0.715120912444454491`** | **Python + static verified; pending Lean CI** |
+| **This package (tightened extraction)** | **`715120912444454491/1000000000000000000`** | **`0.715120912444454491`** | **[Lean CI passed at b26f3d5](https://github.com/priyam-awasthi/critical-line-zeros-7151209/actions/runs/53069967506)** |
 
-- Gain over live Lean Verified record: **`+0.000106299387442491`** (`+1.063 × 10⁻⁴`).
+- Gain over the #360 reference: **`+0.000106299387442491`** (`+1.063 × 10⁻⁴`).
 - Gain over `mvp593/math@f9df6a4a`: **`+1.491 × 10⁻¹⁵`** (exact slack extracted from the identical certificate data with zero changes to `Data*.lean` or `Run*.lean`).
 - Exact evaluated certificate value (50 decimals):
   - Distinct proportion: `0.85756045622222724556356218090369131710236264072593`
@@ -50,11 +52,7 @@ RH (`Submission/GRH/`) places these zeros on the critical line.
 
 ## Verification & Status
 
-> **Important:** `lean`, `lake`, and `elan` were not installed in the preparation environment.
-> This package has **not** yet been compiled by Lean 4 `v4.33.0-rc2`. Before opening a
-> `bigospeedrun/verifier` issue, push to a fork and run `.github/workflows/lean-check.yml` (note:
-> the upstream `bigospeedrun/verifier` split build + check run takes roughly 5–6.5 hours; `nanoda`
-> is disabled on this profile).
+The [Lean workflow for b26f3d5](https://github.com/priyam-awasthi/critical-line-zeros-7151209/actions/runs/53069967506) passed both build-grh and build-and-verify on the main branch. This documents the repository build. External leaderboard verification is a separate step.
 
 Run the independent Python exact-arithmetic and static verifier:
 
